@@ -1,27 +1,60 @@
 #!/usr/bin/env python3
-import argparse, csv
+"""Calculate LLM request costs from a CSV of recorded token counts.
+
+This tool does not call a model. Enter actual input/output token counts in the
+CSV, then pass the model's actual prices per million tokens as command options.
+"""
+
+import argparse
+import csv
 from pathlib import Path
 
-p=argparse.ArgumentParser(description="Calculate cost from recorded token counts.")
-p.add_argument("csv_file",type=Path)
-p.add_argument("--input-price-per-million",type=float,required=True)
-p.add_argument("--output-price-per-million",type=float,required=True)
-a=p.parse_args()
-ins=outs=n=0
-with a.csv_file.open(newline="",encoding="utf-8-sig") as f:
- r=csv.DictReader(f)
- if not r.fieldnames or not {"input_tokens","output_tokens"}.issubset(r.fieldnames): raise SystemExit("CSV needs input_tokens and output_tokens columns.")
- for line,row in enumerate(r,2):
-  if not row.get("input_tokens","").strip() and not row.get("output_tokens","").strip(): continue
-  try: i,o=int(row["input_tokens"]),int(row["output_tokens"])
-  except (TypeError,ValueError): raise SystemExit(f"Line {line}: enter whole-number token counts.")
-  if i<0 or o<0: raise SystemExit(f"Line {line}: token counts cannot be negative.")
-  ins+=i; outs+=o; n+=1
-if not n: raise SystemExit("No completed requests found. Fill in token counts first.")
-cost=(ins*a.input_price_per_million+outs*a.output_price_per_million)/1_000_000
-print(f"Requests counted: {n}")
-print(f"Input tokens: {ins}")
-print(f"Output tokens: {outs}")
-print(f"Cost for these requests: ${cost:.6f}")
-print(f"Cost per 1,000 requests: ${cost/n*1000:.6f}")
-print("Use actual provider prices and usage records for measured results.")
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("csv_file", type=Path, help="CSV containing input_tokens and output_tokens")
+    parser.add_argument("--input-price-per-million", type=float, required=True)
+    parser.add_argument("--output-price-per-million", type=float, required=True)
+    args = parser.parse_args()
+
+    totals = {}
+
+    with args.csv_file.open("r", newline="", encoding="utf-8-sig") as file:
+        reader = csv.DictReader(file)
+        required = {"input_tokens", "output_tokens"}
+        if not reader.fieldnames or not required.issubset(reader.fieldnames):
+            raise SystemExit("CSV must have input_tokens and output_tokens columns.")
+
+        for line_number, row in enumerate(reader, start=2):
+            if not row.get("input_tokens", "").strip() and not row.get("output_tokens", "").strip():
+                continue
+            try:
+                input_tokens = int(row["input_tokens"])
+                output_tokens = int(row["output_tokens"])
+            except (TypeError, ValueError):
+                raise SystemExit(f"Line {line_number}: enter whole-number token counts.")
+            if input_tokens < 0 or output_tokens < 0:
+                raise SystemExit(f"Line {line_number}: token counts cannot be negative.")
+            run = row.get("run_name", "all").strip() or "all"
+            current = totals.setdefault(run, {"input": 0, "output": 0, "requests": 0})
+            current["input"] += input_tokens
+            current["output"] += output_tokens
+            current["requests"] += 1
+
+    if not totals:
+        raise SystemExit("No completed requests found. Add token counts to the CSV first.")
+
+    for run, values in sorted(totals.items()):
+        cost = (values["input"] * args.input_price_per_million + values["output"] * args.output_price_per_million) / 1_000_000
+        per_1000 = cost / values["requests"] * 1000
+        print(f"Run: {run}")
+        print(f"Requests counted: {values['requests']}")
+        print(f"Input tokens: {values['input']}")
+        print(f"Output tokens: {values['output']}")
+        print(f"Cost for these requests: ${cost:.6f}")
+        print(f"Cost per 1,000 requests: ${per_1000:.6f}")
+    print("Use actual provider prices and usage records for a measured result.")
+
+
+if __name__ == "__main__":
+    main()

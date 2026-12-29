@@ -1,31 +1,48 @@
 # LLM Cost Optimisation Study
 
-## Status: practice example, not measured
+## Status: benchmark prepared; measured results pending
 
-This report demonstrates a study for a fictional library FAQ assistant. All prices, token counts, quality scores, and results below are invented. No real LLM requests or provider billing records were used. Replace them with actual measurements before calling this a completed study.
+This study uses **My Study Buddy**, a personal study chatbot connected to the OpenAI Responses API. The benchmark and reporting tools are prepared in this repository. No API key was available in this workspace, and no API calls were run. Cost and quality results are therefore blank until someone runs the benchmark with an approved OpenAI project.
 
-## Baseline calculation (fictional)
-Assume 1,200 input tokens and 250 output tokens per request. Example prices are $0.50 per million input tokens and $2.00 per million output tokens. For 1,000 requests, input costs $0.60 and output costs $0.50, so the fictional baseline is **$1.10 per 1,000 requests**.
+## Research question
 
-## Optimisations to test
-1. Shorten the prompt and remove repeated instructions or irrelevant FAQ text.
-2. Route simple questions to a lower-cost model and keep the stronger model for harder questions.
-3. Cache identical repeated questions, clearing saved answers when the FAQ changes.
+Can shorter instructions, a lower output limit, and exact-repeat caching reduce the cost of a study chatbot while keeping its answers correct and useful?
 
-Use the same evaluation questions in `data/evaluation_questions.csv` for baseline and optimised runs.
+## Baseline and optimizations
 
-## Fictional example results (not measured)
-| Configuration | Example cost per 1,000 requests | Example quality |
-|---|---:|---:|
-| Baseline | $1.10 | 92% |
-| Shorter prompt | $0.90 | 91% |
-| Shorter prompt + routing | $0.424 | 90% |
-| All three optimisations | $0.339 | 90% |
+The baseline mode uses the same configured model as the optimized mode, a longer study-helper instruction, a 300-token output limit, and no application cache.
 
-In this invented scenario, cost is about 69% lower and quality is 2 percentage points lower. These values do not support a real recommendation.
+The optimized mode applies three changes:
 
-## How to make this a real study
-Record actual input and output tokens from provider usage data, model names and prices, test dates and request count, and review scores. Score each answer 1 if correct and useful or 0 otherwise. Quality score = points / questions x 100. State failures and limitations.
+1. **Shorter instruction:** uses a concise system instruction while preserving the bot's main accuracy and clarity requirements.
+2. **Lower output cap:** lowers `max_output_tokens` from 300 to 120 to limit long replies.
+3. **Exact-repeat cache:** returns the first optimized answer for an identical question during the current server session without making another model call.
+
+`benchmark.py` sends the ten questions in `data/evaluation_questions.csv` twice in each mode. That is 20 baseline app requests and 20 optimized app requests. Cache hits still count as user requests, but have zero additional model tokens/cost. The benchmark is intentionally small; results should be described as a sample, not as production-wide performance.
+
+## Measurement method
+
+The chatbot records provider-reported `input_tokens` and `output_tokens` per model call. It logs cache hits with zero new tokens. The cost calculator applies the selected model's actual input and output price per million tokens to each mode's recorded token totals and normalizes to 1,000 app requests.
+
+For quality, review each answer against the expected criteria in the evaluation CSV. Enter `1` for an answer that is correct, useful, and does not invent unsupported facts; enter `0` otherwise. Use the same questions for both modes. Record whether both repeated answers were scored or only the first answer per question.
+
+## Results
+
+Fill this table after running `python benchmark.py`, scoring answers, and running `cost_calculator.py`. Keep measured results separate from assumptions.
+
+| Mode | App requests | Model calls | Cost per 1,000 app requests | Quality score | Notes/errors |
+|---|---:|---:|---:|---:|---|
+| Baseline | pending | pending | pending | pending | pending |
+| Optimized | pending | pending | pending | pending | pending |
 
 ## Recommendation
-Practice-only: test prompt shortening, routing, and caching. Recommend a real configuration only after measuring actual usage and quality on the same evaluation set.
+
+Pending measured results. Recommend the optimized mode only if the measured savings are meaningful and the quality score stays within an acceptable range. State the measured cost reduction and quality change here after the run.
+
+## Limitations
+
+- The current workspace has no OpenAI credentials, so no requests or results are available yet.
+- API prices can change; use the official OpenAI pricing page on the run date.
+- Ten unique questions and repeated requests are a small sample.
+- The quality score is a simple manual binary review and may miss subtle issues.
+- The in-memory cache is lost when the server restarts and only matches exact repeated messages.

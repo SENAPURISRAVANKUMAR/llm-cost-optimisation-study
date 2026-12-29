@@ -1,0 +1,4 @@
+.env
+usage_log.csv
+benchmark_results.csv
+__pycache__/
