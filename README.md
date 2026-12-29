@@ -28,6 +28,17 @@ The chatbot supports two modes. **Baseline** uses a longer instruction and a 300
 
 The app writes only timestamps, mode, model name, token counts, and cache-hit status to `usage_log.csv`. It does not write message text or answers to that log. OpenAI's Responses API call uses `store: false`; see the [Responses API reference](https://developers.openai.com/api/reference/resources/responses/methods/create).
 
+## Publish a private live demo on Render
+
+The repository includes [`render.yaml`](render.yaml), a Render Blueprint for a Node web service. Render's initial Blueprint setup prompts for values marked `sync: false`, so the API key is not stored in GitHub. See Render's [Blueprint secret variable instructions](https://render.com/docs/blueprint-spec#prompting-for-secret-values).
+
+1. Ask a parent/guardian or teacher to help create and control the OpenAI API project. Set an allowed spending limit before using it; API calls can cost money.
+2. Sign in to Render and choose **New → Blueprint**. Connect this GitHub repository and deploy the Blueprint.
+3. During setup, enter the approved API key, an available model name from that project, and a private demo passcode. Keep the passcode private and share it only with your reviewer.
+4. Render will show the live website address after the service deploys. Open that address and enter the passcode to use the chatbot.
+
+Do not put the API key or demo passcode in this repository, a screenshot, or a public submission. The public link alone does not include the passcode. If an API key and adult/teacher-managed Render access are not available, the app cannot make real LLM replies online yet.
+
 ## Run the comparison
 
 With the server running, open another terminal in this folder and run:

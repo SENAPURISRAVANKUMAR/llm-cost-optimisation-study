@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: llm-cost-optimisation-study
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: node my_chatbot.mjs
+    healthCheckPath: /
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        sync: false
+      - key: DEMO_PASSWORD
+        sync: false

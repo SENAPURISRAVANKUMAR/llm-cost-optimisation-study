@@ -2,6 +2,7 @@
 """Run a small baseline/optimized comparison against the local chatbot."""
 import csv
 import json
+import os
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -13,7 +14,7 @@ URL = "http://localhost:3000/api/chat"
 
 
 def ask(question, mode):
-    body = json.dumps({"message": question, "mode": mode}).encode()
+    body = json.dumps({"message": question, "mode": mode, "access": os.environ.get("DEMO_PASSWORD", "")}).encode()
     request = urllib.request.Request(URL, data=body, headers={"Content-Type": "application/json"})
     try:
         with urllib.request.urlopen(request, timeout=90) as response:
