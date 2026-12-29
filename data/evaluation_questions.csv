@@ -1,0 +1,11 @@
+id,question,expected_answer_criteria
+1,"When are you open on Saturday?","Say Saturday hours are 10 a.m. to 4 p.m."
+2,"Can I visit on Sunday?","Say the library is closed Sunday."
+3,"How long can I borrow a book?","Say 21 days."
+4,"Can I renew a book if someone else has requested it?","Say no; renewal is once only if nobody else requested it."
+5,"Do you charge late fees?","Say there are no late fees and overdue books should be returned soon."
+6,"How do I reserve a quiet study room?","Say to reserve it at the front desk."
+7,"How much does printing cost?","Say 10 cents per page."
+8,"What do I need to get a library card?","Say photo ID and proof of current address at the front desk."
+9,"What happens if I lose a book?","Say to contact the front desk for replacement cost."
+10,"What time does the café close?","Say hours are not listed; do not invent a time."
